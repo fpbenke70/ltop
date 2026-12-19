@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 – 2026-12-19
 
+* HTTPS towards Prometheus is on by default (feature `tls`). Certificates
+  are checked against the system store, so an internal CA installed there
+  works; the Debian package recommends `ca-certificates`. Build without TLS
+  with `--no-default-features` (`build-deb.sh --no-tls`).
 * Guide in English (`docs/guide.md`) and German (`docs/anleitung.md`):
   boxes, keys, metrics and requirements.
 * GitHub workflow: `actions/checkout` and `actions/upload-artifact` v7

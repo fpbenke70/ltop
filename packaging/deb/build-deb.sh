@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build a Debian package of ltop with dpkg-deb, without debhelper.
 #
-#   packaging/deb/build-deb.sh [--no-build] [--features tls] [OUTDIR]
+#   packaging/deb/build-deb.sh [--no-build] [--no-tls] [--features F] [OUTDIR]
 #
 # Needs cargo (unless --no-build), dpkg-deb and dpkg-shlibdeps (dpkg >= 1.19,
 # no fakeroot: dpkg-deb --root-owner-group). The package is written to OUTDIR
@@ -15,11 +15,13 @@ cd "$ROOT"
 
 build=1
 features=""
+notls=0
 outdir=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --no-build) build=0 ;;
         --features) features="$2"; shift ;;
+        --no-tls) notls=1 ;;
         -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
         -*) echo "unknown option $1" >&2; exit 2 ;;
         *) outdir="$1" ;;
@@ -37,11 +39,10 @@ fi
 export SOURCE_DATE_EPOCH
 
 if [ "$build" = 1 ]; then
-    if [ -n "$features" ]; then
-        cargo build --release --locked --features "$features"
-    else
-        cargo build --release --locked
-    fi
+    set -- --release --locked
+    [ "$notls" = 1 ] && set -- "$@" --no-default-features
+    [ -n "$features" ] && set -- "$@" --features "$features"
+    cargo build "$@"
 fi
 bin=target/release/ltop
 [ -x "$bin" ] || { echo "missing $bin (build first or drop --no-build)" >&2; exit 1; }
@@ -75,6 +76,7 @@ Architecture: $arch
 Maintainer: $maintainer
 Installed-Size: $size
 Depends: $depends
+Recommends: ca-certificates
 Section: admin
 Priority: optional
 Description: resource monitor for a landscape of hosts, in the style of btop

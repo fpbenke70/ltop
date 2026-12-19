@@ -42,8 +42,10 @@ cargo build --release
 ./target/release/ltop --help
 ```
 
-HTTPS towards Prometheus needs the `tls` feature (`cargo build --release
---features tls`). Rust 1.80 or newer.
+HTTPS towards Prometheus is built in (feature `tls`, on by default; it needs
+a C compiler). Server certificates are checked against the system
+certificate store. Without TLS: `cargo build --release --no-default-features`.
+Rust 1.80 or newer.
 
 ### Debian package
 
@@ -54,8 +56,8 @@ sudo apt install ./target/debian/ltop_*.deb
 
 The package contains `/usr/bin/ltop`, the man page `ltop(1)` and the example
 config in `/usr/share/doc/ltop/examples/`. A system-wide config goes to
-`/etc/ltop/ltop.toml`; it is not part of the package. `--features tls` passes
-the feature on, `DEB_MAINTAINER` sets the maintainer field.
+`/etc/ltop/ltop.toml`; it is not part of the package. `--no-tls` builds without
+HTTPS, `DEB_MAINTAINER` sets the maintainer field.
 
 ## Use
 

@@ -66,8 +66,12 @@ per HTTP erreichbar sein.
   `ltop -u http://127.0.0.1:9090`.
 * ltop braucht kein Konto und keine Rechte. Für ein geschütztes Prometheus
   steht ein Bearer-Token in einer Datei, die `bearer_token_file` nennt.
-* HTTPS braucht einen Build mit dem Feature `tls` (`cargo build --release
-  --features tls` oder `build-deb.sh --features tls`).
+* HTTPS geht ohne Weiteres (`prometheus_url = "https://…"`). Das
+  Serverzertifikat wird gegen den Zertifikatsspeicher des Systems geprüft
+  (`ca-certificates`); bei einer eigenen CA deren Zertifikat dort
+  einspielen (`/usr/local/share/ca-certificates/`, dann
+  `update-ca-certificates`). Builds mit `--no-default-features` können kein
+  HTTPS.
 * ltop nutzt die Abfrage-API für Zeitpunkte und Zeiträume
   (`/api/v1/query`, `/api/v1/query_range`).
 

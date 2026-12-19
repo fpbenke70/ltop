@@ -1,6 +1,6 @@
 [package]
 name = "ltop"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 rust-version = "1.80"
 license = "GPL-3.0-or-later"
@@ -19,9 +19,10 @@ toml = "0.8"
 ureq = { version = "2", default-features = false }
 
 [features]
-default = []
-# HTTPS towards Prometheus (pulls in rustls and ring, needs a C compiler)
-tls = ["ureq/tls"]
+default = ["tls"]
+# HTTPS towards Prometheus with rustls, trusting the system certificate store
+# (pulls in ring, needs a C compiler). Build without: --no-default-features
+tls = ["ureq/tls", "ureq/native-certs"]
 
 [profile.release]
 lto = true
