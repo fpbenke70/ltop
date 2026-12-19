@@ -6,6 +6,8 @@
   boxes, keys, metrics and requirements.
 * GitHub workflow: `actions/checkout` and `actions/upload-artifact` v7
   (Node.js 24 instead of the deprecated Node.js 20).
+* GitHub workflow: a pushed tag `vX.Y.Z` creates a release with the Debian
+  package and `SHA256SUMS`.
 
 ## 0.1.1 – 2026-12-19
 

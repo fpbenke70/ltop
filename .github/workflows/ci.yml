@@ -17,3 +17,35 @@ jobs:
         with:
           name: deb
           path: target/debian/*.deb
+  # A pushed tag vX.Y.Z (matching Cargo.toml) becomes a GitHub release with the
+  # Debian package built here, from the tagged commit.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --locked
+      - run: packaging/deb/build-deb.sh --no-build
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          v="${GITHUB_REF_NAME#v}"
+          crate=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          [ "$v" = "$crate" ] || { echo "tag $GITHUB_REF_NAME does not match Cargo.toml $crate"; exit 1; }
+          (cd target/debian && sha256sum ./*.deb | sed 's| \./| |' > SHA256SUMS)
+          {
+            awk -v v="$v" 'index($0, "## " v " ") == 1 {f=1; next} /^## / {f=0} f' CHANGELOG.md
+            echo
+            echo "Install on Debian/Ubuntu (amd64): \`sudo apt install ./ltop_${v}_amd64.deb\`."
+            base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME"
+            echo "Setup and requirements: [guide]($base/docs/guide.md) ([deutsch]($base/docs/anleitung.md))."
+          } > notes.md
+          cat notes.md
+          gh release create "$GITHUB_REF_NAME" target/debian/*.deb target/debian/SHA256SUMS \
+            --title "ltop $v" --notes-file notes.md --verify-tag
