@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 – 2026-12-19
 
 * `--demo`: an invented landscape instead of Prometheus (servers, devices,
   GPUs, power, uplink; graphs filled at start), for a first look and for
