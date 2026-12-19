@@ -4,6 +4,8 @@
 
 * Guide in English (`docs/guide.md`) and German (`docs/anleitung.md`):
   boxes, keys, metrics and requirements.
+* GitHub workflow: `actions/checkout` and `actions/upload-artifact` v7
+  (Node.js 24 instead of the deprecated Node.js 20).
 
 ## 0.1.1 – 2026-12-19
 
