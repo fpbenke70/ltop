@@ -1,0 +1,129 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH LTOP 1 2026-12-19 "ltop 0.1.1" "User Commands"
+.SH NAME
+ltop \- resource monitor for a landscape of hosts, in the style of btop
+.SH SYNOPSIS
+.B ltop
+.RI [ options ]
+.SH DESCRIPTION
+.B ltop
+shows CPU, memory, filesystems, network, GPUs and power of many hosts on
+one terminal page. Layout, graphs, colours and keys follow btop; the cpu box
+lists hosts instead of cores and the process box lists hosts instead of
+processes. All values come from a Prometheus server: hosts with
+node_exporter, devices from any PromQL source (for example snmp_exporter),
+GPUs, power, batteries and hosts switched off on purpose.
+.PP
+At start the graphs are filled from Prometheus history. ltop only reads; it
+never acts on the hosts it shows.
+.SH OPTIONS
+.TP
+.BR \-c ", " \-\-config " " \fIFILE\fR
+Config file. Default: the first of
+.I ~/.config/ltop/ltop.toml
+and
+.IR /etc/ltop/ltop.toml .
+.TP
+.BR \-u ", " \-\-url " " \fIURL\fR
+Prometheus base URL, overrides the config.
+.TP
+.BR \-i ", " \-\-interval " " \fIMS\fR
+Update interval in milliseconds (at least 500).
+.TP
+.BR \-t ", " \-\-theme " " \fINAME\fR
+Theme name or file. btop themes work unchanged; ltop looks in
+.IR ~/.config/ltop/themes ,
+.IR ~/.config/btop/themes ,
+.I /usr/local/share/btop/themes
+and
+.IR /usr/share/btop/themes .
+.TP
+.BR \-l ", " \-\-low\-color
+256 colours instead of truecolor.
+.TP
+.B \-\-tty
+tty-friendly graph symbols.
+.TP
+.B \-\-check
+Query once, print what was found and exit.
+.TP
+.BI \-\-snapshot " WxH"
+Draw one frame of the given size to standard output and exit.
+.TP
+.BI \-\-keys " LIST"
+With
+.BR \-\-snapshot :
+press these keys first, comma separated (for example
+.BR e,down,down,enter ).
+Names: enter esc up down left right pgup pgdn home end f1 del, else single
+characters.
+.TP
+.B \-\-write\-config
+Print a commented example config and exit.
+.TP
+.BR \-v ", " \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Print the help and exit.
+.SH KEYS
+.TP
+.B m h ? F1
+help
+.TP
+.B q Ctrl\-C
+quit
+.TP
+.B 1 2 3 4 5
+toggle the cpu, mem, net, proc and gpu boxes
+.TP
+.B + \-
+change the update interval
+.TP
+.B Up Down PgUp PgDn Home End
+select a host
+.TP
+.B Enter
+host details
+.TP
+.B Left Right
+sort column
+.TP
+.B r
+reverse sorting
+.TP
+.B e
+tree view (hosts grouped)
+.TP
+.B f /
+filter;
+.B Delete
+clears it
+.TP
+.B b n
+previous and next network source
+.SH FILES
+.TP
+.I ~/.config/ltop/ltop.toml
+per-user configuration
+.TP
+.I /etc/ltop/ltop.toml
+system-wide configuration
+.TP
+.I /usr/share/doc/ltop/examples/ltop.toml
+commented example (also printed by
+.BR \-\-write\-config )
+.SH EXAMPLES
+.EX
+ltop \-\-write\-config > ~/.config/ltop/ltop.toml
+ltop \-\-check
+ssh \-L 9090:127.0.0.1:9090 prometheus\-host
+ltop \-u http://127.0.0.1:9090
+.EE
+.SH SEE ALSO
+.BR btop (1),
+.BR prometheus (1)
+.SH LICENSE
+GNU General Public License version 3 or later. Contains work derived from
+btop, Copyright 2021 Aristocratos, Apache License 2.0; see
+.IR /usr/share/doc/ltop/NOTICE .

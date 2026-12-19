@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# not part of the public release (git archive / GitHub export)
+/deploy export-ignore
+/AGENTS.md export-ignore
+/.gitlab-ci.yml export-ignore
+*.deb binary

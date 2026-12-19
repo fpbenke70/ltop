@@ -1,0 +1,88 @@
+# ltop configuration
+#
+# Every key is optional; the values below are the defaults. ltop looks for
+# this file in ~/.config/ltop/ltop.toml and /etc/ltop/ltop.toml, or takes
+# the path given with --config. All metric sources are PromQL expressions,
+# so ltop adapts to whatever your Prometheus already collects.
+
+[general]
+# Name of the landscape, shown in the cpu box.
+name = "landscape"
+prometheus_url = "http://127.0.0.1:9090"
+# File holding a bearer token for Prometheus, if it needs one.
+bearer_token_file = ""
+timeout_ms = 4000
+update_ms = 5000
+# Fill the graphs from Prometheus history at start.
+backfill = true
+# "Default" or a btop theme name or file (btop themes work unchanged).
+theme = "Default"
+truecolor = true
+rounded_corners = true
+# braille, block or tty
+graph_symbol = "braille"
+# Boxes shown at start: cpu mem net proc gpu
+shown_boxes = "cpu mem net proc"
+# Label that names a host. With node_exporter defaults this is "instance";
+# many setups add a "host" or "nodename" label via relabelling.
+host_label = "instance"
+# Range for rate(); at least four times your scrape interval.
+rate_window = "1m"
+# host, group, uptime, load, temp, net, mem or cpu
+proc_sorting = "cpu"
+proc_reversed = false
+proc_tree = false
+show_temps = true
+mem_graphs = true
+# Hide filesystems smaller than this many GiB.
+fs_min_gib = 1.0
+
+[node]
+# Label matchers that select your node_exporter targets (without braces).
+selector = 'job=~"node.*"'
+# Label used as group of a host (proc box column, tree view).
+group_label = "job"
+net_device_exclude = "lo|veth.*|docker.*|br-.*|virbr.*|cni.*|flannel.*|vxlan.*|tailscale.*|wg.*|tun.*|tap.*"
+fs_type_exclude = "tmpfs|devtmpfs|overlay|squashfs|ramfs|vfat|nsfs|autofs|fuse.*|nfs.*|cifs"
+
+# Devices without node_exporter, e.g. switches and NAS via snmp_exporter.
+# Each query returns one series per device, labelled with host_label.
+[devices]
+cpu = ""          # CPU utilisation in percent
+mem = ""          # memory utilisation in percent
+group_label = ""
+fs_size = ""      # bytes, one series per filesystem
+fs_used = ""
+fs_mount_label = ""
+rx = ""           # bytes per second
+tx = ""
+
+# GPUs. The defaults fit the NVIDIA DCGM exporter; set util = "" to switch off.
+[gpu]
+util = "DCGM_FI_DEV_GPU_UTIL"
+mem_used = "DCGM_FI_DEV_FB_USED * 1048576"
+mem_total = "(DCGM_FI_DEV_FB_USED + DCGM_FI_DEV_FB_FREE) * 1048576"
+temp = "DCGM_FI_DEV_GPU_TEMP"
+power = "DCGM_FI_DEV_POWER_USAGE"
+power_limit = ""
+id_label = "gpu"
+name_label = "modelName"
+
+# Power shown in the cpu box border, like btop's battery. Each query is summed.
+[power]
+watts = ""          # total draw, e.g. 'sum(pdu_input_power_watts)'
+pv = ""             # solar production
+battery_soc = ""    # percent
+battery_watts = ""  # positive = discharging
+
+# Hosts switched off on purpose are shown as "sleep" instead of "down".
+[sleep]
+query = ""   # e.g. 'bmc_power_on == 0'
+label = ""   # label naming the host in that query
+
+# Extra network sources for the net box (keys b and n switch between them,
+# besides "all hosts" and every single host). Rates in bytes per second.
+# [[net]]
+# name = "uplink"
+# rx = 'rate(ifHCInOctets{instance="router",ifAlias="uplink"}[5m])'
+# tx = 'rate(ifHCOutOctets{instance="router",ifAlias="uplink"}[5m])'

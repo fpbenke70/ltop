@@ -1,0 +1,29 @@
+[package]
+name = "ltop"
+version = "0.1.1"
+edition = "2021"
+rust-version = "1.80"
+license = "GPL-3.0-or-later"
+description = "Resource monitor for a whole landscape of hosts, in the look and feel of btop, fed by Prometheus"
+readme = "README.md"
+keywords = ["monitor", "prometheus", "tui", "btop", "terminal"]
+categories = ["command-line-utilities"]
+exclude = ["/.gitlab-ci.yml", "/AGENTS.md", "/deploy"]
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+crossterm = "0.28"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+ureq = { version = "2", default-features = false }
+
+[features]
+default = []
+# HTTPS towards Prometheus (pulls in rustls and ring, needs a C compiler)
+tls = ["ureq/tls"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

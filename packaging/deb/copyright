@@ -1,0 +1,50 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: ltop
+Comment: ltop is a Rust re-implementation of btop's look and interaction
+ model with a Prometheus data side. It contains no btop source files; the
+ parts written after btop's design are listed in
+ /usr/share/doc/ltop/NOTICE. The binary statically links Rust crates
+ (crossterm, ureq, serde, serde_json, toml, chrono and their dependencies),
+ all under MIT and/or Apache-2.0 terms compatible with the GPL-3.
+
+Files: *
+Copyright: 2026 ltop contributors
+License: GPL-3.0-or-later
+
+Files: src/draw.rs src/theme.rs src/ui/*
+Copyright: 2026 ltop contributors
+           2021 Aristocratos
+License: GPL-3.0-or-later and Apache-2.0
+Comment: Derived from btop (https://github.com/aristocratos/btop),
+ btop_draw.cpp, btop_theme.cpp, btop_tools.cpp and btop_input.cpp,
+ Apache-2.0. The combined work is distributed under GPL-3.0-or-later.
+
+License: GPL-3.0-or-later
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+ .
+     http://www.apache.org/licenses/LICENSE-2.0
+ .
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ .
+ On Debian systems, the complete text of the Apache License, Version 2.0
+ can be found in "/usr/share/common-licenses/Apache-2.0".

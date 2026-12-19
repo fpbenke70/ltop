@@ -1,0 +1,29 @@
+ltop – resource monitor for a landscape of hosts
+Copyright (C) 2026 ltop contributors
+
+ltop is licensed under the GNU General Public License, version 3 or (at your
+option) any later version. See LICENSE.
+
+This product includes work derived from btop
+(https://github.com/aristocratos/btop):
+
+    Copyright 2021 Aristocratos (jakob@qvantnet.com)
+    Licensed under the Apache License, Version 2.0 (LICENSES/Apache-2.0.txt)
+
+ltop contains no btop source files. These parts were rewritten in Rust after
+btop's design and keep its look:
+
+  src/draw.rs    graph symbol tables (braille, block, tty), the graph and
+                 meter algorithms, box outlines and titles, the number
+                 humanizer (btop_draw.cpp, btop_tools.cpp)
+  src/theme.rs   theme keys, the default colour theme, gradient generation,
+                 the theme file format (btop_theme.cpp)
+  src/ui/*.rs    box arrangement and proportions, the cpu, mem, net, proc and
+                 gpu box layouts, the key map (btop_draw.cpp, btop_input.cpp)
+
+Changes against btop: ltop does not read the local machine. All values come
+from a Prometheus server and describe many hosts at once; the boxes show the
+landscape instead of one computer (see docs/btop-analysis.md).
+
+The Apache License 2.0 is compatible with the GPL version 3; the combined work
+is distributed under the GPL version 3 or later.

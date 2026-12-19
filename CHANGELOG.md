@@ -1,0 +1,24 @@
+# Changelog
+
+## Unreleased
+
+* Guide in English (`docs/guide.md`) and German (`docs/anleitung.md`):
+  boxes, keys, metrics and requirements.
+
+## 0.1.1 – 2026-12-19
+
+* Debian package: `packaging/deb/build-deb.sh` builds `ltop_<version>_<arch>.deb`
+  with the binary, a man page (`docs/ltop.1`), the example config and the
+  copyright file. ltop reads `/etc/ltop/ltop.toml` if there is no user config.
+
+## 0.1.0 – 2026-12-19
+
+First version.
+
+* cpu, mem, net, proc and gpu boxes after btop, fed by Prometheus.
+* Hosts from node_exporter, devices from any PromQL source (e.g. SNMP),
+  GPUs, power and battery, hosts asleep on purpose.
+* Sorting, filter, tree view, host details, network source switching.
+* Graph backfill from Prometheus history.
+* btop themes, truecolor and 256 colours, braille, block and tty graphs.
+* `--check`, `--snapshot WxH` with `--keys`, `--write-config`.
