@@ -5,14 +5,11 @@ behaves like [btop](https://github.com/aristocratos/btop), but instead of one
 computer it shows every server, NAS, switch and GPU of a site on one screen.
 All data comes from Prometheus; ltop itself never touches a host.
 
-```
-╭─┐¹cpu┌─┐menu┌───────────────────┐09:29:36┌────────────────┐PWR 578W PV 236W┌┐- 5000ms +┌╮
-│cpu                       ╭─┐site 16/18 up┌──────────────────────────────────╮           │
-│                          │Total       ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  12%│           │
-│                          │backup-nas    1% gateway       2% gpu-node      9%│           │
-│                          │db-01         zz web-01       20% nas-02        2%│           │
-│⣶⣶⣶⣦⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶⣶ │core-switch   0% web-02        4% monitoring    8%│           │
-```
+![ltop with the invented demo landscape](docs/screenshots/ltop.svg)
+
+Try it without any setup: `ltop --demo` shows an invented landscape of web,
+app, database, build and GPU servers, switches and a NAS, no Prometheus
+needed. The pictures in this README are made from it.
 
 A full description of the boxes, keys and requirements is in the guide:
 [English](docs/guide.md) · [Deutsch](docs/anleitung.md).
@@ -31,9 +28,15 @@ A full description of the boxes, keys and requirements is in the guide:
 * Every value is a PromQL expression in the config, so ltop works with
   node_exporter, snmp_exporter, DCGM and your own recording rules.
 * Graphs are filled from Prometheus history at start.
+* `--demo` runs on an invented landscape, for a first look and screenshots.
 * btop themes work unchanged.
 * Read-only by design: no actions on hosts, no credentials besides an optional
   bearer token for Prometheus.
+
+<p>
+<img src="docs/screenshots/ltop-tree-gpu.svg" width="49%" alt="tree view by role and the gpu box">
+<img src="docs/screenshots/ltop-details.svg" width="49%" alt="details of one host">
+</p>
 
 ## Build
 

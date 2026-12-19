@@ -13,6 +13,7 @@
 
 mod collect;
 mod config;
+mod demo;
 mod draw;
 mod prom;
 mod theme;
@@ -21,6 +22,7 @@ mod ui;
 use collect::{History, Queries, Snapshot};
 use crossterm::event::{self, Event, KeyEventKind};
 use crossterm::{cursor, execute, terminal};
+use prom::Source;
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc;
@@ -40,6 +42,8 @@ options:
   -t, --theme NAME      theme name or file; btop themes work unchanged
   -l, --low-color       256 colours instead of truecolor
       --tty             tty-friendly graph symbols
+      --demo            show an invented landscape instead of Prometheus
+                        (no setup needed; for trying ltop and for screenshots)
       --check           query once, print what was found and exit
       --snapshot WxH    draw one frame of the given size to stdout and exit
       --keys LIST       with --snapshot: press these keys first, comma separated
@@ -57,6 +61,7 @@ struct Args {
     theme: Option<String>,
     low_color: bool,
     tty: bool,
+    demo: bool,
     check: bool,
     snapshot: Option<(i32, i32)>,
     keys: Option<String>,
@@ -70,6 +75,7 @@ fn parse_args() -> Result<Option<Args>, String> {
         theme: None,
         low_color: false,
         tty: false,
+        demo: false,
         check: false,
         snapshot: None,
         keys: None,
@@ -90,6 +96,7 @@ fn parse_args() -> Result<Option<Args>, String> {
             "-t" | "--theme" => a.theme = Some(value(&arg)?),
             "-l" | "--low-color" => a.low_color = true,
             "--tty" => a.tty = true,
+            "--demo" => a.demo = true,
             "--check" => a.check = true,
             "--snapshot" => {
                 let v = value(&arg)?;
@@ -172,19 +179,29 @@ fn run(args: Args) -> Result<(), String> {
         cfg.general.graph_symbol = "tty".into();
     }
     let theme = theme::load(&cfg.general.theme, cfg.general.truecolor)?;
-    let src = source(&cfg)?;
+    let src: Box<dyn Source> = if args.demo {
+        cfg = demo::config(&cfg);
+        Box::new(demo::Demo::new(&cfg))
+    } else {
+        Box::new(source(&cfg)?)
+    };
     let queries = Queries::new(&cfg);
 
     if args.check {
-        return check(&src, &cfg, &queries);
+        let origin = if args.demo {
+            "demo (invented landscape)".to_string()
+        } else {
+            format!("Prometheus {}", cfg.general.prometheus_url)
+        };
+        return check(&*src, &cfg, &queries, &origin);
     }
 
     if let Some((w, h)) = args.snapshot {
         let mut app = ui::App::new(cfg.clone(), theme);
         if cfg.general.backfill {
-            app.hist.backfill(&src, &cfg, &queries, 600);
+            app.hist.backfill(&*src, &cfg, &queries, 600);
         }
-        app.update(collect::collect(&src, &cfg, &queries));
+        app.update(collect::collect(&*src, &cfg, &queries));
         app.w = w;
         app.h = h;
         for k in args
@@ -228,14 +245,14 @@ fn key_event(name: &str) -> Result<event::KeyEvent, String> {
     Ok(event::KeyEvent::new(code, event::KeyModifiers::NONE))
 }
 
-fn check(src: &prom::Prometheus, cfg: &config::Config, q: &Queries) -> Result<(), String> {
+fn check(src: &dyn Source, cfg: &config::Config, q: &Queries, origin: &str) -> Result<(), String> {
     let s = collect::collect(src, cfg, q);
     if !s.ok {
         return Err(s.error.unwrap_or_else(|| "Prometheus not reachable".into()));
     }
     use std::fmt::Write as _;
     let mut o = String::new();
-    let _ = writeln!(o, "Prometheus {}: ok", cfg.general.prometheus_url);
+    let _ = writeln!(o, "{origin}: ok");
     let _ = writeln!(
         o,
         "hosts: {} ({} up), cores: {}, cpu: {:.1} %",
@@ -326,7 +343,7 @@ impl Drop for Terminal {
 fn interactive(
     cfg: config::Config,
     theme: theme::Theme,
-    src: prom::Prometheus,
+    src: Box<dyn Source>,
     queries: Queries,
 ) -> Result<(), String> {
     // Restore the terminal before a panic message is printed.
@@ -351,7 +368,7 @@ fn interactive(
         std::thread::spawn(move || {
             if cfg.general.backfill {
                 let mut h = History::default();
-                h.backfill(&src, &cfg, &queries, 600);
+                h.backfill(&*src, &cfg, &queries, 600);
                 if tx.send(Msg::History(Box::new(h))).is_err() {
                     return;
                 }
@@ -359,7 +376,7 @@ fn interactive(
             while !stop.load(Ordering::Relaxed) {
                 let started = Instant::now();
                 if tx
-                    .send(Msg::Snap(Box::new(collect::collect(&src, &cfg, &queries))))
+                    .send(Msg::Snap(Box::new(collect::collect(&*src, &cfg, &queries))))
                     .is_err()
                 {
                     return;

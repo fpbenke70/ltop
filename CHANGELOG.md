@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+* `--demo`: an invented landscape instead of Prometheus (servers, devices,
+  GPUs, power, uplink; graphs filled at start), for a first look and for
+  screenshots. `tools/ansi2svg.py` turns a `--snapshot` frame into SVG; the
+  README shows three such pictures.
+
 ## 0.1.2 – 2026-12-19
 
 * HTTPS towards Prometheus is on by default (feature `tls`). Certificates

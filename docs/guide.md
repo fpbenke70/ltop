@@ -36,6 +36,19 @@ Prometheus. ltop only reads; it never acts on the hosts it shows.
 At start ltop fills its graphs from Prometheus history, so they are not
 empty during the first minutes.
 
+### Demo
+
+`ltop --demo` needs no Prometheus: it shows an invented landscape (servers in
+several roles, one sleeping and one down, switches, a NAS, two GPUs, power
+and an uplink). Theme and display settings still come from the config.
+Together with `--snapshot` it gives pictures without real host names;
+`tools/ansi2svg.py` turns such a frame into an SVG:
+
+```sh
+ltop --demo --snapshot 120x36 > frame.ansi
+python3 tools/ansi2svg.py frame.ansi ltop.svg 120x36
+```
+
 ### Without a screen
 
 * `ltop --check` queries once and lists what it found: hosts, status,

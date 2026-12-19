@@ -37,6 +37,19 @@ den Hosts nichts.
 Beim Start füllt ltop die Graphen aus dem Verlauf in Prometheus; sie sind
 also nicht erst nach einigen Minuten gefüllt.
 
+### Demo
+
+`ltop --demo` braucht kein Prometheus: Es zeigt eine erfundene Landschaft
+(Server in mehreren Rollen, einer schlafend und einer ausgefallen, Switches,
+ein NAS, zwei GPUs, Strom und ein Uplink). Theme und Anzeige kommen weiter aus
+der Konfiguration. Zusammen mit `--snapshot` entstehen so Bilder ohne echte
+Hostnamen; `tools/ansi2svg.py` macht aus einem solchen Bild ein SVG:
+
+```sh
+ltop --demo --snapshot 120x36 > frame.ansi
+python3 tools/ansi2svg.py frame.ansi ltop.svg 120x36
+```
+
 ### Ohne Bildschirm
 
 * `ltop --check` fragt einmal ab und listet, was es gefunden hat: Hosts,
